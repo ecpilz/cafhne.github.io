@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>逃出惊魂夜 · 角色强度调整与玩法/机制调整（全版本）</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"Microsoft YaHei",Arial,sans-serif;background:#12121c;color:#e8e8e8;min-height:100vh;padding:16px}
+.wrap{max-width:1180px;margin:0 auto}
+header{text-align:center;padding:26px 0;border-bottom:3px solid #e94560;margin-bottom:22px}
+h1{font-size:2.1em;color:#e94560;text-shadow:2px 2px 4px rgba(0,0,0,.6)}
+.sub{color:#9aa;margin-top:8px;font-size:.95em}
+.by{color:#4ecdc4;margin-top:6px;font-size:.95em}
+.panel{background:rgba(255,255,255,.06);padding:16px;border-radius:12px;margin-bottom:14px;box-shadow:0 4px 10px rgba(0,0,0,.35)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row .lab{font-size:.9em;color:#cfd3e0;min-width:58px}
+#q{flex:1;min-width:220px;padding:11px 14px;font-size:1em;border:2px solid #e94560;border-radius:8px;background:#fff;color:#222}
+#q:focus{outline:none;border-color:#ff6b6b;box-shadow:0 0 10px rgba(233,69,96,.5)}
+.btn{padding:10px 16px;border:none;border-radius:8px;background:#e94560;color:#fff;font-size:.95em;cursor:pointer}
+.btn.ghost{background:rgba(255,255,255,.12);color:#e8e8e8}
+.btn:hover{filter:brightness(1.15)}
+.chips{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grp{font-size:.82em;color:#7b7f8e;margin:6px 4px 0}
+.chip{padding:6px 12px;border-radius:20px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);cursor:pointer;font-size:.85em;user-select:none}
+.chip.on{background:#e94560;border-color:#e94560;color:#fff}
+#count{color:#9aa;font-size:.9em;margin:6px 2px 14px}
+.sec{margin:24px 0 10px;padding:10px 14px;background:linear-gradient(90deg,rgba(233,69,96,.25),transparent);border-left:4px solid #e94560;border-radius:6px;font-size:1.2em;color:#ffb3c0;font-weight:bold}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px}
+.card{background:rgba(255,255,255,.05);border:2px solid rgba(233,69,96,.55);border-radius:12px;padding:16px;transition:transform .25s,box-shadow .25s}
+.card:hover{transform:translateY(-4px);box-shadow:0 8px 18px rgba(233,69,96,.35)}
+.nm{font-size:1.3em;color:#ff6b6b;border-bottom:1px solid rgba(233,69,96,.3);padding-bottom:8px;margin-bottom:10px}
+.tag{display:inline-block;font-size:.76em;padding:3px 9px;border-radius:12px;margin:0 6px 4px 0;background:rgba(78,205,196,.18);color:#4ecdc4;border:1px solid rgba(78,205,196,.4)}
+.tag.catch{background:rgba(255,107,107,.18);color:#ff8a8a;border-color:rgba(255,107,107,.4)}
+.tag.ver{background:rgba(255,217,61,.15);color:#ffd93d;border-color:rgba(255,217,61,.4)}
+.adjs{margin-top:10px}
+.adj{margin:8px 0;padding:9px;background:rgba(0,0,0,.25);border-radius:8px;line-height:1.65;font-size:.9em}
+.vlab{display:inline-block;color:#ffd93d;font-weight:bold;margin-right:6px}
+.up{color:#4ecdc4;font-weight:bold}.down{color:#ff6b6b;font-weight:bold}.mid{color:#ffd93d;font-weight:bold}
+.none{color:#9aa;font-size:.9em;padding:8px 0}
+#empty{display:none;text-align:center;padding:36px;color:#9aa;font-size:1.15em}
+footer{text-align:center;margin-top:34px;padding:16px;color:#9aa;border-top:1px solid rgba(255,255,255,.1);font-size:.88em;line-height:1.8}
+mark{background:#ffd93d;color:#222;border-radius:3px;padding:0 2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>逃出惊魂夜 · 角色强度调整图鉴</h1>
+    <p class="sub">《蛋仔派对》非对称竞技玩法 | 收录各赛季官方平衡性改动公告（来源：party.163.com）</p>
+    <p class="by">制作人：ecpilz / 行刑穿女装 作者快手il789178917891789178 邮箱ecpilz@yeah.net</p>
+  </header>
+
+  <div class="panel">
+    <div class="row">
+      <label class="lab" for="q">搜索</label>
+      <input id="q" type="text" autocomplete="off"
+             placeholder="试试：亨特 / 灵媒 / 追捕者 / 削弱 / 11月26日 / 猎犬" oninput="doSearch()">
+      <button class="btn" onclick="doSearch()">搜索</button>
+      <button class="btn ghost" onclick="clearAll()">清空</button>
+    </div>
+    <div class="chips">
+      <span class="grp">阵营/性质</span>
+      <span class="chip on" data-k="camp" data-v="all" onclick="setChip(this)">全部</span>
+      <span class="chip" data-k="camp" data-v="逃生者" onclick="setChip(this)">逃生者</span>
+      <span class="chip" data-k="camp" data-v="追捕者" onclick="setChip(this)">追捕者</span>
+      <span class="chip" data-k="camp" data-v="徽章机制" onclick="setChip(this)">徽章/机制</span>
+      <span class="chip" data-k="type" data-v="加强" onclick="setChip(this)">加强</span>
+      <span class="chip" data-k="type" data-v="削弱" onclick="setChip(this)">削弱</span>
+      <span class="chip" data-k="type" data-v="调整" onclick="setChip(this)">调整</span>
+    </div>
+    <div class="chips">
+      <span class="grp">版本</span>
+      <span class="chip on" data-k="ver" data-v="all" onclick="setChip(this)">全部版本</span>
+      <span class="chip" data-k="ver" data-v="9月29日" onclick="setChip(this)">9月29日</span>
+      <span class="chip" data-k="ver" data-v="11月20日" onclick="setChip(this)">11月20日</span>
+      <span class="chip" data-k="ver" data-v="11月26日" onclick="setChip(this)">11月26日</span>
+      <span class="chip" data-k="ver" data-v="1月15日" onclick="setChip(this)">1月15日</span>
+    </div>
+  </div>
+
+  <div id="count"></div>
+  <div id="roles"></div>
+  <div id="misc"></div>
+  <div id="empty">没有匹配的内容，换个关键词或清空筛选试试~</div>
+
+  <footer>© 2026 逃出惊魂夜角色强度与玩法/机制调整 · 制作人：ecpilz / 行刑穿女装 (作者快手il789178917891789178 邮箱ecpilz@yeah.net)<br>
+  改动内容整理自《蛋仔派对》官网 party.163.com 各期不停服更新维护公告（9月29日 / 11月20日 / 11月26日 / 1月15日 等）<br>
+  游戏持续更新，新公告发布后作者会立即更新；个别早期公告未标注年份，如需严格对赛季请官网复核。</footer>
+</div>
+
+<script>
+const ROLES=[
+{n:"驯兽师·美狄亚",c:"逃生者",a:[{v:"9月29日",t:"调整",d:"解锁右系分支「暴戾驯化」：大力冲撞眩晕提升，翻滚可蓄力提前结束并返还冷却，蓄力猛击提高翻滚速度"}]},
+{n:"舞女·莉莉丝",c:"逃生者",a:[{v:"9月29日",t:"调整",d:"解锁右系分支「刀尖舞者」：极限闪避可造成追捕者时停0.5秒，移除触发冷却限制"}]},
+{n:"士兵·托兰",c:"逃生者",a:[
+ {v:"11月20日",t:"加强",d:"「云雾弹」由固定5米改为点按不变、长按拖拽5~40米；逃生者视野受影响更小，首次入烟隐身至多1秒；高级成长「隐匿烟雾」隐身1秒改3秒；基础冷却25秒改基础23秒，每名士兵加5秒"},
+ {v:"9月29日",t:"调整",d:"解锁右系分支「自由之歌」：烟雾半径减50%、次数加1，蓄力抛投获反向推力，墨汁烟雾遮蔽追捕者视线"}]},
+{n:"矿工·卢修斯",c:"逃生者",a:[{v:"9月29日",t:"调整",d:"解锁右系分支「贪婪恶欲」：校准频率翻倍，普通/完美一铲增加煤渣进度，铁铲可存储2次"}]},
+{n:"医生·桑吉斯",c:"逃生者",a:[{v:"9月29日",t:"加强",d:"解锁右系分支「刀尖舔血」：治疗不再干扰队友交互，可移动中自愈"}]},
+{n:"魔术师·克莱蕾",c:"逃生者",a:[{v:"9月29日",t:"调整",d:"解锁右系分支「戏命之法」：幻影生成初期隐身，完成回溯后获得隐身与50%加速"}]},
+{n:"贵族·多萝西娅",c:"逃生者",a:[{v:"11月20日",t:"加强",d:"主动「替身」隐身与徽章「皇帝的新衣」一致，隐身期间加速50%，补强早期牵制位容错"}]},
+{n:"管家·劳埃德",c:"逃生者",a:[{v:"1月15日",t:"加强",d:"主动「忠心可靠」新增效忠机制：选定唯一队友效忠，治疗速度加50%、使用幽魂冷却减30%"}]},
+{n:"猎人·亨特",c:"逃生者",a:[
+ {v:"11月26日",t:"加强",d:"新增技能「瞄准射击」自由瞄准适应高低差；「长距控制」改为默认效果（按命中距离提升眩晕，30米最大50%），中级成长替换为「落井下石」"},
+ {v:"1月15日",t:"加强",d:"龙息弹发射时也会打出常规子弹，解决远距离无法支援队友的问题"}]},
+{n:"爆破师·苏",c:"逃生者",a:[{v:"11月20日",t:"加强",d:"「爆破艺术」追逃双方同中被推至障碍或坠落追加1.5秒眩晕与50%减速；被动新增双方同中触发加速；基础冷却25秒改23秒，每名加5秒"}]},
+{n:"报童·米隆",c:"逃生者",a:[]},
+{n:"科学家·伊万德",c:"逃生者",a:[]},
+{n:"水鬼·伊文",c:"逃生者",a:[{v:"2025年9月26日",t:"加强",d:"「滑行」变为常驻技能"},{v:"2026年3月5日",t:"削弱",d:"「滑行」冷却变为(35+10*角色数量)s"}]},
+{n:"黑拳·瓦格纳",c:"逃生者",a:[]},
+{n:"船长·歌萝佩",c:"逃生者",a:[]},
+{n:"灵媒·曦",c:"逃生者",a:[{v:"1月15日",t:"削弱",d:"「神谕-饮鸩止渴」期间倒地则神谕印证立刻判定失败；「天罚」伤害每次累加1点，策略容错降低"}]},
+{n:"主教·蓝慈",c:"逃生者",a:[{v:"9月29日",t:"加强",d:"终结技「雾月神恩」发动时领域内倒地逃生者无法被交互；1v4模式「雾月蔽日」拥有2点次数"}]},
+{n:"学生会长·伊拉拉",c:"逃生者",a:[{v:"11月26日",t:"调整",d:"「罪有应得」不再为追捕者刷新冷却与充能，改为额外500经验；「逍遥法外」校准提升由50%降至20%"}]},
+{n:"炼金师·赫拉",c:"逃生者",a:[{v:"9月29日",t:"加强",d:"被动「鎏金之路」可透视相连路径附近追捕者；「传火」成功提升下次燃素生成量，1v4燃素进度提升"}]},
+{n:"行刑官·比努斯",c:"逃生者",a:[{v:"2026年11月26日",t:"调整",d:"「游猎」施法最小半径20米改15米；巨镰创生物生命值2点改1点；「裁决索命」钳制时间整体下调，提高失误代价"},{v:"2026年7月16日",t:"削弱",d:"追捕者击倒行刑官渎神者清除；每个渎神者周期只能获得一次护盾；1v4大招持续时间30s->20s"}]},
+{n:"歌女·小阿娇",c:"逃生者",a:[{v:"9月29日",t:"削弱",d:"1v4模式《江南旧忆》蒸汽炉进度上调、《游园惊梦》加速时间下调；演唱范围随歌女数量缩小（2v8未削弱）"}]},
+{n:"车夫·陈横",c:"逃生者",a:[]},
+{n:"哑女·斯黛拉",c:"追捕者",a:[
+ {v:"11月20日",t:"加强",d:"「幽冥之爪」新增满能量强化（眩晕加50%、可跨越矮障碍）；基础眩晕1.5秒改2秒；「巨大勾爪」范围33%改50%；「毁灭飞爪」蒸汽炉回退10%改15%"},
+ {v:"9月29日",t:"调整",d:"解锁右系超级成长「螟蛉之爪」：飞爪无冷却且不再眩晕，造成伤害后进入后摇"}]},
+{n:"疯象·莫比",c:"追捕者",a:[{v:"9月29日",t:"调整",d:"解锁右系超级成长「无踪恶灵」：藏柜不移动延长破柜加速，并能撞破折叠板，最多延长7秒"}]},
+{n:"怨灵小丑·阿巴",c:"追捕者",a:[{v:"9月29日",t:"调整",d:"解锁右系超级成长「惊魂独轮车」：撞停或被打断对30米内逃生者造成减速并返还次数"}]},
+{n:"魔警·艾琳",c:"追捕者",a:[
+ {v:"1月15日",t:"加强",d:"「狩魂一击/协击」伤害范围3米改7米；幽灵猎犬退场后无需等待即进入冷却；「咬合力+」改为控制7米内所有逃生者；「伤残撕咬」合作模式伤害0.5改1"},
+ {v:"9月29日",t:"加强",d:"新增被动「警探直觉」；幽灵猎犬新增长按选点施法；猎犬被消灭也可获得加速，加速时间4秒改5秒"}]},
+{n:"困兽·雷蒙德",c:"追捕者",a:[{v:"9月29日",t:"加强",d:"「无处可逃」默认拥有且可透视柜子；成长替换为「怒火未熄」；复仇怨能恢复统一每秒1.5%，1v4初始拥有55点"}]},
+{n:"冥蛇·佩姬",c:"追捕者",a:[{v:"11月26日",t:"加强",d:"「忏悔」不再因受伤害清除；2v8「审判之眼」初始2次；左系成长合并为「阴燃之火」，新增「三重判罚」伴生火"}]},
+{n:"丧心护士·海瑟",c:"追捕者",a:[]},
+{n:"血衣教师·礼温",c:"追捕者",a:[
+ {v:"11月26日",t:"调整",d:"「血月潮引」透视吸取范围提高至45米、角度扩大50%；「远日点」持续60秒改40秒；「猩红日蚀」改为按伤害次数积攒"},
+ {v:"9月29日",t:"加强",d:"1v4模式「血月潮引」吸收时间6秒改4.6秒，「猩红日蚀」所需命中4次改3次"},{v:"2026年11月26日",t:"加强",d:"大招时间减少至20s且大招结束进入60s冷却；四级选项的「锋刃」每次「负月飞升」周期只能释放一次"}]},
+{n:"影爪·梵蒂娅",c:"追捕者",a:[{v:"1月15日",t:"加强",d:"合作模式猫形态消耗暗影能量40点改30点；「神偷喵」禁用时间提高；「不可思议喵」猫跳恢复翻倍并移除爬墙限制"}]},
+{n:"转校生·桃乐丝",c:"追捕者",a:[]},
+{n:"画中女郎·贝琳达",c:"追捕者",a:[{v:"11月26日",t:"调整",d:"降低「画作」激活门槛，增强小规模阵地战移动灵活性，下调大招期间控场容错率"}]},
+{n:"少盟主·沈昭",c:"追捕者",a:[]},
+{n:"执笔者·石英",c:"追捕者",a:[{v:"11月27日",t:"新增",d:"新追捕者登场：可创建无视地形穿梭的「墨域」，命中逃生者大幅降低其基础挖煤速率"}]}
+];
+
+const MISC=[
+{n:"巅峰模式·挖煤速度",t:"调整",v:"1月15日",d:"「绿雾弥散」机制与段位动态关联：按逃生者平均段位分四阶段（黑铁到青铜 / 白银到黄金 / 铂金到钻石 / 传奇及以上），段位越高，前4分钟更慢、弥散后提速更快。仅涉及巅峰模式。"},
+{n:"徽章·蛋仔大炮",t:"调整",v:"1月15日",d:"再次上挂激活间隔30/35/40秒提高至40/50/60秒；发射范围70/90/110米提高至80/100/120米；激活后须7秒内使用。"},
+{n:"徽章·独狼",t:"加强",v:"1月15日",d:"淘汰队友达到总人数一半时，效果额外叠加一层，增强翻盘保平能力。"},
+{n:"徽章·第三只眼",t:"加强",v:"1月15日",d:"透视受伤队友距离80/130/200米提升至100/200/300米。"},
+{n:"徽章·暴君",t:"调整",v:"1月15日",d:"开门战不再自动生效；改为积攒怒气（满150点主动释放）；移速增加8/10/12%，持续时间40/50/60秒降至20/25/30秒。"},
+{n:"徽章·巨蛋杀手",t:"加强",v:"1月15日",d:"由单次冷却调整为可储能2次；逃生者变大时受0.3秒眩晕；最远施法距离30米提高至50米。"},
+{n:"徽章·惊弓之鸟",t:"调整",v:"1月15日",d:"倒地透视周围逃生者距离40/60/80米降至40/45/50米；透视持续5/7/9秒提升至6/8/10秒。"},
+{n:"玩法·惊魂一打九",t:"新增",v:"12月4日",d:"全新非对称玩法上线：开局10名逃生者随机1人变身追捕者，逃生者被击倒同化为新追捕者，剩余逃生者继承其技能；存活越少血量与可用技能越多。"},
+{n:"玩法·按键自定义",t:"调整",v:"12月4日",d:"逃出惊魂夜按键自定义布局新增「惊魂一打九-逃生者」专属配置页签。"}
+];
+
+const $=id=>document.getElementById(id);
+let filt={camp:"all",type:"all",ver:"all"};
+
+function esc(s){return s.replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));}
+function hl(t,kw){if(!kw)return esc(t);const i=t.toLowerCase().indexOf(kw.toLowerCase());if(i<0)return esc(t);return esc(t.slice(0,i))+"<mark>"+esc(t.slice(i,i+kw.length))+"</mark>"+esc(t.slice(i+kw.length));}
+function tcls(t){if(t.indexOf("加强")>=0||t.indexOf("新增")>=0)return "up";if(t.indexOf("削弱")>=0)return "down";return "mid";}
+
+function matchRole(ch,kw){
+  if(filt.camp==="逃生者"||filt.camp==="追捕者"){if(ch.c!==filt.camp)return false;}
+  else if(filt.camp==="徽章机制")return false;
+  if(filt.ver!=="all"&&!ch.a.some(x=>x.v===filt.ver))return false;
+  if(filt.type!=="all"&&!ch.a.some(x=>x.t.indexOf(filt.type)>=0))return false;
+  if(!kw)return true;
+  const hay=[ch.n,ch.c].concat(ch.a.map(x=>x.v+" "+x.t+" "+x.d)).join(" ").toLowerCase();
+  return hay.indexOf(kw.toLowerCase())>=0;
+}
+function matchMisc(m,kw){
+  if(filt.camp==="逃生者"||filt.camp==="追捕者")return false;
+  if(filt.ver!=="all"&&m.v!==filt.ver)return false;
+  if(filt.type!=="all"&&m.t.indexOf(filt.type)<0)return false;
+  if(!kw)return true;
+  const hay=[m.n,m.t,m.v,m.d].join(" ").toLowerCase();
+  return hay.indexOf(kw.toLowerCase())>=0;
+}
+
+function render(kw){
+  const roles=ROLES.filter(c=>matchRole(c,kw));
+  const misc=MISC.filter(m=>matchMisc(m,kw));
+  const total=roles.length+misc.length;
+  $("count").textContent="共匹配 "+total+" 条（角色 "+roles.length+" / 徽章机制 "+misc.length+"）"+(kw?"　关键词："+kw:"");
+  $("empty").style.display=total?"none":"block";
+
+  let rh="";
+  if(filt.camp!=="徽章机制"&&roles.length){
+    rh='<div class="sec">角色强度调整</div><div class="grid">';
+    roles.forEach(ch=>{
+      const tagCls=ch.c==="追捕者"?"tag catch":"tag";
+      let adjs;
+      if(ch.a.length){
+        adjs=ch.a.map(x=>'<div class="adj"><span class="vlab">['+hl(x.v,kw)+']</span><span class="'+tcls(x.t)+'">'+hl(x.t,kw)+'</span> '+hl(x.d,kw)+'</div>').join("");
+      }else{adjs='<div class="none">暂无公开强度调整记录（新公告发布后可自行补充）</div>';}
+      rh+='<div class="card"><div class="nm">'+hl(ch.n,kw)+'</div><span class="'+tagCls+'">'+hl(ch.c,kw)+'</span><div class="adjs">'+adjs+'</div></div>';
+    });
+    rh+='</div>';
+  }
+  $("roles").innerHTML=rh;
+
+  let mh="";
+  if(misc.length){
+    mh='<div class="sec">徽章 / 机制 / 玩法调整</div><div class="grid">';
+    misc.forEach(m=>{
+      mh+='<div class="card"><div class="nm">'+hl(m.n,kw)+'</div>'+
+          '<span class="tag ver">'+hl(m.v,kw)+'</span><span class="tag">'+hl(m.t,kw)+'</span>'+
+          '<div class="adjs"><div class="adj">'+hl(m.d,kw)+'</div></div></div>';
+    });
+    mh+='</div>';
+  }
+  $("misc").innerHTML=mh;
+}
+
+function doSearch(){render($("q").value.trim());}
+function clearAll(){$("q").value="";filt={camp:"all",type:"all",ver:"all"};
+  document.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c.dataset.v==="all"));}
+
+function setChip(el){
+  const k=el.dataset.k;
+  document.querySelectorAll('.chip[data-k="'+k+'"]').forEach(c=>c.classList.remove("on"));
+  el.classList.add("on");
+  filt[k]=el.dataset.v;
+  doSearch();
+}
+
+function boot(){
+  const i=$("q");
+  i.addEventListener("input",doSearch);
+  i.addEventListener("keydown",e=>{if(e.key==="Enter")doSearch()});
+  doSearch();
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+</script>
+</body>
+</html>
